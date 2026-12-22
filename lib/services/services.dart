@@ -1,0 +1,17 @@
+import 'auth_service.dart';
+import 'message_service.dart';
+import 'post_service.dart';
+import 'social_service.dart';
+
+/// Point d'accès unique aux services.
+/// Les écrans utilisent Services.posts, Services.auth, etc.
+/// Pour l'instant, tout est factice. Loïc remplacera les versions
+/// factices par les versions API au fur et à mesure.
+class Services {
+  Services._();
+
+  static final AuthService auth = FakeAuthService();
+  static final PostService posts = FakePostService();
+  static final SocialService social = FakeSocialService();
+  static final MessageService messages = FakeMessageService();
+}
