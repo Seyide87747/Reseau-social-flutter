@@ -45,6 +45,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       widget.onAuthenticated();
     } on ApiException catch (e) {
       setState(() => _error = e.message);
+    } catch (e) {
+      setState(() => _error = 'Erreur : $e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }

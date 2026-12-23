@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -60,11 +61,15 @@ class ApiClient {
 
   Future<dynamic> _send(Future<http.Response> request) async {
     try {
-      return _handle(await request);
+      return _handle(await request.timeout(const Duration(seconds: 20)));
+    } on TimeoutException {
+      throw const ApiException(
+        'Le serveur met trop de temps à répondre (délai dépassé).',
+      );
     } on ApiException {
       rethrow;
-    } catch (_) {
-      throw const ApiException('Impossible de joindre le serveur.');
+    } catch (e) {
+      throw ApiException('Impossible de joindre le serveur ($e).');
     }
   }
 
