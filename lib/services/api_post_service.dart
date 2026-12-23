@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../models/post_model.dart';
 import 'api_client.dart';
 import 'post_service.dart';
@@ -18,11 +20,23 @@ class ApiPostService implements PostService {
   Future<PostModel> createPost({
     required String text,
     String? imagePath,
+    Uint8List? imageBytes,
+    String? imageName,
   }) async {
-    // L'envoi de fichier image viendra plus tard : pour l'instant,
-    // seul le texte est transmis à l'API.
-    final body =
-        await _api.post('/posts', body: {'text': text}) as Map<String, dynamic>;
+    String? imageUrl;
+    if (imageBytes != null) {
+      final upload = await _api.postFile(
+        '/uploads',
+        field: 'image',
+        bytes: imageBytes,
+        filename: imageName ?? 'image.jpg',
+      ) as Map<String, dynamic>;
+      imageUrl = (upload['data'] as Map<String, dynamic>)['url'] as String;
+    }
+    final body = await _api.post(
+      '/posts',
+      body: {'text': text, 'imageUrl': ?imageUrl},
+    ) as Map<String, dynamic>;
     return PostModel.fromMap(body['data'] as Map<String, dynamic>);
   }
 

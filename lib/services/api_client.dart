@@ -42,6 +42,22 @@ class ApiClient {
     return _send(http.delete(_uri(path), headers: await _headers()));
   }
 
+  Future<dynamic> postFile(
+    String path, {
+    required String field,
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    final token = await TokenStorage.read();
+    final request = http.MultipartRequest('POST', _uri(path))
+      ..headers['Accept'] = 'application/json'
+      ..files.add(
+        http.MultipartFile.fromBytes(field, bytes, filename: filename),
+      );
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    return _send(request.send().then(http.Response.fromStream));
+  }
+
   Future<dynamic> _send(Future<http.Response> request) async {
     try {
       return _handle(await request);

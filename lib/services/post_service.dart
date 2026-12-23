@@ -1,9 +1,16 @@
+import 'dart:typed_data';
+
 import '../models/author_model.dart';
 import '../models/post_model.dart';
 
 abstract class PostService {
   Future<List<PostModel>> getFeed({int page = 1});
-  Future<PostModel> createPost({required String text, String? imagePath});
+  Future<PostModel> createPost({
+    required String text,
+    String? imagePath,
+    Uint8List? imageBytes,
+    String? imageName,
+  });
   Future<void> deletePost(String postId);
   Future<void> likePost(String postId);
   Future<void> unlikePost(String postId);
@@ -34,6 +41,8 @@ class FakePostService implements PostService {
   Future<PostModel> createPost({
     required String text,
     String? imagePath,
+    Uint8List? imageBytes,
+    String? imageName,
   }) async {
     await Future.delayed(const Duration(milliseconds: 400));
     final post = PostModel(
