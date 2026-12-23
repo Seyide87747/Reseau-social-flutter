@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/app_theme.dart';
 import '../../../models/message_model.dart';
 import '../../../services/services.dart';
-
-// import 'chat_screen.dart';
+import 'chat_screen.dart';
 
 class ConversationsScreen extends StatefulWidget {
   const ConversationsScreen({super.key});
@@ -112,14 +111,15 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
             _formatTime(conv.lastMessageAt),
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Conversation avec $username (bientôt disponible)',
-                ),
+          onTap: () async {
+            await Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    ChatScreen(userId: conv.user.id, username: username),
               ),
             );
+            if (!mounted) return;
+            _loadConversations();
           },
         );
       },
