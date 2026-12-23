@@ -6,6 +6,7 @@ import 'post_service.dart';
 import 'social_service.dart';
 import 'api_post_service.dart';
 import 'api_social_service.dart';
+import 'api_message_service.dart';
 
 /// Point d'accès unique aux services.
 /// Les écrans utilisent Services.posts, Services.auth, etc.
@@ -22,5 +23,7 @@ class Services {
   static final SocialService social = AppConfig.useFakeData
       ? FakeSocialService()
       : ApiSocialService();
-  static final MessageService messages = FakeMessageService();
+  static final MessageService messages = AppConfig.useFakeData
+      ? FakeMessageService()
+      : ApiMessageService();
 }
