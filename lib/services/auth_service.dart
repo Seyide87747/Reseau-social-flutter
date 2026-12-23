@@ -9,6 +9,7 @@ abstract class AuthService {
   Future<UserModel> login({required String email, required String password});
   Future<void> logout();
   Future<UserModel?> currentUser();
+  Future<UserModel> updateProfile({String? username, String? bio});
 }
 
 class FakeAuthService implements AuthService {
@@ -52,4 +53,10 @@ class FakeAuthService implements AuthService {
 
   @override
   Future<UserModel?> currentUser() async => _user;
+  @override
+  Future<UserModel> updateProfile({String? username, String? bio}) async {
+    await Future.delayed(const Duration(milliseconds: 300));
+    _user = _user!.copyWith(username: username, bio: bio);
+    return _user!;
+  }
 }

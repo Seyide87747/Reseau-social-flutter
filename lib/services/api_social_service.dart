@@ -2,6 +2,7 @@ import '../models/author_model.dart';
 import '../models/comment_model.dart';
 import 'api_client.dart';
 import 'social_service.dart';
+import '../models/profile_model.dart';
 
 class ApiSocialService implements SocialService {
   final ApiClient _api = ApiClient.instance;
@@ -60,5 +61,11 @@ class ApiSocialService implements SocialService {
     return _list(body)
         .map((e) => AuthorModel.fromMap(e as Map<String, dynamic>))
         .toList();
+  }
+
+  @override
+  Future<ProfileModel> getProfile(String userId) async {
+    final body = await _api.get('/users/$userId') as Map<String, dynamic>;
+    return ProfileModel.fromMap(body['data'] as Map<String, dynamic>);
   }
 }

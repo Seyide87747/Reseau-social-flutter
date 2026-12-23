@@ -54,6 +54,15 @@ class ApiAuthService implements AuthService {
     }
   }
 
+  @override
+  Future<UserModel> updateProfile({String? username, String? bio}) async {
+    final data = await _api.put(
+      '/me',
+      body: {'username': ?username, 'bio': ?bio},
+    ) as Map<String, dynamic>;
+    return UserModel.fromMap(data['id'].toString(), data);
+  }
+
   Future<UserModel> _saveSession(dynamic data) async {
     await TokenStorage.save(data['token'] as String);
     final user = data['user'] as Map<String, dynamic>;
