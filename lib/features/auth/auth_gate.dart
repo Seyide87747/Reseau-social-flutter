@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/user_model.dart';
 import '../../services/services.dart';
 import 'login_screen.dart';
+import '../profile/profile_screen.dart';
 
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
@@ -44,10 +45,14 @@ class _AuthGateState extends State<AuthGate> {
             title: const Text('Accueil'),
             actions: [
               IconButton(
-                icon: const Icon(Icons.logout),
-                onPressed: () async {
-                  await Services.auth.logout();
-                  _refresh();
+                icon: const Icon(Icons.person),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          ProfileScreen(userId: user.id, onLoggedOut: _refresh),
+                    ),
+                  );
                 },
               ),
             ],

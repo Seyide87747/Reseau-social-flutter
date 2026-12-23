@@ -1,5 +1,6 @@
 import '../models/author_model.dart';
 import '../models/comment_model.dart';
+import '../models/profile_model.dart';
 
 abstract class SocialService {
   Future<List<CommentModel>> getComments(String postId);
@@ -9,6 +10,7 @@ abstract class SocialService {
   Future<List<AuthorModel>> getFollowers(String userId);
   Future<List<AuthorModel>> getFollowing(String userId);
   Future<List<AuthorModel>> searchUsers(String query);
+  Future<ProfileModel> getProfile(String userId);
 }
 
 class FakeSocialService implements SocialService {
@@ -58,5 +60,23 @@ class FakeSocialService implements SocialService {
     await Future.delayed(const Duration(milliseconds: 300));
     final q = query.toLowerCase();
     return _users.where((u) => u.username.contains(q)).toList();
+  }
+
+  @override
+  Future<ProfileModel> getProfile(String userId) async {
+    await Future.delayed(const Duration(milliseconds: 300));
+    final u = _users.firstWhere(
+      (u) => u.id == userId,
+      orElse: () => _users.first,
+    );
+    return ProfileModel(
+      id: u.id,
+      username: u.username,
+      bio: 'Profil de test',
+      followersCount: 12,
+      followingCount: 8,
+      postsCount: 3,
+      isMe: u.id == '1',
+    );
   }
 }
