@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="reseau_social"
+        android:label="Réseau social"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

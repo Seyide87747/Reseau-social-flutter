@@ -7,8 +7,12 @@ class AppConfig {
   /// false : les services appellent l'API Laravel.
   static const bool useFakeData = true;
 
+  /// Adresse personnalisable via `--dart-define=API_BASE_URL=https://...`
+  static const String _envApiBaseUrl = String.fromEnvironment('API_BASE_URL');
+
   /// Adresse de l'API selon l'appareil.
   static String get apiBaseUrl {
+    if (_envApiBaseUrl.isNotEmpty) return _envApiBaseUrl;
     if (kIsWeb) return 'http://localhost:8000/api';
     if (defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:8000/api'; // émulateur Android

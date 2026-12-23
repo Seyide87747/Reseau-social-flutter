@@ -5,6 +5,7 @@ import '../models/post_model.dart';
 
 abstract class PostService {
   Future<List<PostModel>> getFeed({int page = 1});
+  Future<List<PostModel>> getUserPosts(String userId, {int page = 1});
   Future<PostModel> createPost({
     required String text,
     String? imagePath,
@@ -35,6 +36,13 @@ class FakePostService implements PostService {
   Future<List<PostModel>> getFeed({int page = 1}) async {
     await Future.delayed(const Duration(milliseconds: 400));
     return page == 1 ? List.of(_posts) : [];
+  }
+
+  @override
+  Future<List<PostModel>> getUserPosts(String userId, {int page = 1}) async {
+    await Future.delayed(const Duration(milliseconds: 300));
+    if (page != 1) return [];
+    return _posts.where((p) => p.author.id == userId).toList();
   }
 
   @override

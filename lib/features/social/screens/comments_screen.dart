@@ -27,7 +27,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
   bool _sending = false;
   String? _error;
   List<CommentModel> _comments = const [];
-  int _addedCount = 0;
+  int _commentDelta = 0;
 
   @override
   void initState() {
@@ -73,12 +73,47 @@ class _CommentsScreenState extends State<CommentsScreen> {
       _controller.clear();
       setState(() {
         _comments = [..._comments, created];
-        _addedCount++;
+        _commentDelta++;
         _sending = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() => _sending = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$e'), backgroundColor: AppTheme.error),
+      );
+    }
+  }
+
+  Future<void> _confirmDeleteComment(CommentModel comment) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Supprimer le commentaire'),
+        content: const Text('Voulez-vous vraiment supprimer ce commentaire ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await Services.social.deleteComment(comment.id);
+      if (!mounted) return;
+      setState(() {
+        _comments = _comments.where((c) => c.id != comment.id).toList();
+        _commentDelta--;
+      });
+    } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('$e'), backgroundColor: AppTheme.error),
       );
@@ -100,7 +135,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        Navigator.of(context).pop(_addedCount);
+        Navigator.of(context).pop(_commentDelta);
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('Commentaires')),
@@ -222,6 +257,13 @@ class _CommentsScreenState extends State<CommentsScreen> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(comment.text),
           ),
+          trailing: comment.author.id == widget.currentUserId
+              ? IconButton(
+                  icon: const Icon(Icons.delete_outline, size: 20),
+                  tooltip: 'Supprimer le commentaire',
+                  onPressed: () => _confirmDeleteComment(comment),
+                )
+              : null,
         );
       },
     );

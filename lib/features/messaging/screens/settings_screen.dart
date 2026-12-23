@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/app_theme.dart';
 import '../../../services/services.dart';
@@ -13,9 +14,39 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  static const _kPushNotifications = 'settings_push_notifications';
+  static const _kPrivateMessages = 'settings_private_messages';
+
   bool _pushNotifications = true;
   bool _privateMessages = true;
   bool _loggingOut = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPrefs();
+  }
+
+  Future<void> _loadPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _pushNotifications = prefs.getBool(_kPushNotifications) ?? true;
+      _privateMessages = prefs.getBool(_kPrivateMessages) ?? true;
+    });
+  }
+
+  Future<void> _setPushNotifications(bool value) async {
+    setState(() => _pushNotifications = value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kPushNotifications, value);
+  }
+
+  Future<void> _setPrivateMessages(bool value) async {
+    setState(() => _privateMessages = value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kPrivateMessages, value);
+  }
 
   Future<void> _confirmLogout() async {
     final confirmed = await showDialog<bool>(
@@ -72,13 +103,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: const Text('Notifications push'),
             subtitle: const Text('Likes, commentaires et nouveaux abonnés'),
             value: _pushNotifications,
-            onChanged: (v) => setState(() => _pushNotifications = v),
+            onChanged: _setPushNotifications,
           ),
           SwitchListTile(
             title: const Text('Messages privés'),
             subtitle: const Text('Autoriser les discussions 1 à 1'),
             value: _privateMessages,
-            onChanged: (v) => setState(() => _privateMessages = v),
+            onChanged: _setPrivateMessages,
           ),
           const Divider(),
           ListTile(

@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reseau_social/core/time_format.dart';
 import 'package:reseau_social/models/post_model.dart';
 import 'package:reseau_social/models/profile_model.dart';
+import 'package:reseau_social/services/auth_service.dart';
+import 'package:reseau_social/services/post_service.dart';
 import 'package:reseau_social/services/social_service.dart';
 
 void main() {
@@ -10,7 +12,7 @@ void main() {
       final post = PostModel.fromMap({
         'id': '42',
         'text': 'Bonjour Flutter',
-        'imageUrl': 'http://localhost:8000/storage/images/a.jpg',
+        'imageUrl': 'http://localhost:8000/api/images/a.jpg',
         'likesCount': 3,
         'commentsCount': 1,
         'likedByMe': false,
@@ -20,7 +22,7 @@ void main() {
 
       expect(post.id, '42');
       expect(post.author.username, 'loic');
-      expect(post.imageUrl, 'http://localhost:8000/storage/images/a.jpg');
+      expect(post.imageUrl, 'http://localhost:8000/api/images/a.jpg');
 
       final updated = post.copyWith(likedByMe: true, likesCount: 4);
       expect(updated.likedByMe, isTrue);
@@ -48,7 +50,7 @@ void main() {
     });
   });
 
-  group('FakeSocialService', () {
+  group('Fake services', () {
     test('follow et unfollow mettent à jour le profil de test', () async {
       final social = FakeSocialService();
 
@@ -61,6 +63,35 @@ void main() {
       final afterUnfollow = await social.getProfile('2');
       expect(afterUnfollow.isFollowing, isFalse);
       expect(afterUnfollow.followersCount, 12);
+    });
+
+    test('addComment et deleteComment mettent à jour la liste', () async {
+      final social = FakeSocialService();
+      final comment = await social.addComment('1', 'Super post');
+      expect((await social.getComments('1')).length, 1);
+
+      await social.deleteComment(comment.id);
+      expect(await social.getComments('1'), isEmpty);
+    });
+
+    test('getUserPosts filtre bien par auteur', () async {
+      final posts = FakePostService();
+      final loicPosts = await posts.getUserPosts('1');
+      expect(loicPosts, isNotEmpty);
+      expect(loicPosts.every((p) => p.author.id == '1'), isTrue);
+    });
+
+    test('updateProfile met à jour username, bio et photoUrl', () async {
+      final auth = FakeAuthService();
+      await auth.login(email: 'loic@example.com', password: 'secret');
+      final updated = await auth.updateProfile(
+        username: 'loic_dev',
+        bio: 'Flutter',
+        photoUrl: 'http://localhost:8000/api/images/avatar.png',
+      );
+      expect(updated.username, 'loic_dev');
+      expect(updated.bio, 'Flutter');
+      expect(updated.photoUrl, 'http://localhost:8000/api/images/avatar.png');
     });
   });
 

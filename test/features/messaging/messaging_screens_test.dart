@@ -4,6 +4,7 @@ import 'package:reseau_social/features/messaging/screens/chat_screen.dart';
 import 'package:reseau_social/features/messaging/screens/conversations_screen.dart';
 import 'package:reseau_social/features/messaging/screens/notifications_screen.dart';
 import 'package:reseau_social/features/messaging/screens/settings_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('Module Communication - Smoke & Widget Tests', () {
@@ -35,9 +36,10 @@ void main() {
       expect(find.byType(Scaffold), findsOneWidget);
     });
 
-    testWidgets('SettingsScreen se monte et accepte onLoggedOut', (
+    testWidgets('SettingsScreen se monte, persiste et accepte onLoggedOut', (
       tester,
     ) async {
+      SharedPreferences.setMockInitialValues({});
       var loggedOut = false;
 
       await tester.pumpWidget(
@@ -49,10 +51,16 @@ void main() {
           ),
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.byType(SettingsScreen), findsOneWidget);
       expect(loggedOut, isFalse);
+
+      await tester.tap(find.text('Notifications push'));
+      await tester.pumpAndSettle();
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('settings_push_notifications'), isFalse);
     });
   });
 }

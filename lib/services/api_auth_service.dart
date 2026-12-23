@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../models/user_model.dart';
 import 'api_client.dart';
 import 'api_exception.dart';
@@ -55,10 +57,27 @@ class ApiAuthService implements AuthService {
   }
 
   @override
-  Future<UserModel> updateProfile({String? username, String? bio}) async {
+  Future<UserModel> updateProfile({
+    String? username,
+    String? bio,
+    String? photoUrl,
+    Uint8List? photoBytes,
+    String? photoName,
+  }) async {
+    String? resolvedPhotoUrl = photoUrl;
+    if (photoBytes != null) {
+      final upload = await _api.postFile(
+        '/uploads',
+        field: 'image',
+        bytes: photoBytes,
+        filename: photoName ?? 'avatar.jpg',
+      ) as Map<String, dynamic>;
+      resolvedPhotoUrl =
+          (upload['data'] as Map<String, dynamic>)['url'] as String;
+    }
     final data = await _api.put(
       '/me',
-      body: {'username': ?username, 'bio': ?bio},
+      body: {'username': ?username, 'bio': ?bio, 'photoUrl': ?resolvedPhotoUrl},
     ) as Map<String, dynamic>;
     return UserModel.fromMap(data['id'].toString(), data);
   }

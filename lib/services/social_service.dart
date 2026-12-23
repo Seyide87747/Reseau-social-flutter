@@ -5,6 +5,7 @@ import '../models/profile_model.dart';
 abstract class SocialService {
   Future<List<CommentModel>> getComments(String postId);
   Future<CommentModel> addComment(String postId, String text);
+  Future<void> deleteComment(String commentId);
   Future<void> follow(String userId);
   Future<void> unfollow(String userId);
   Future<List<AuthorModel>> getFollowers(String userId);
@@ -42,6 +43,11 @@ class FakeSocialService implements SocialService {
     );
     _comments.add(comment);
     return comment;
+  }
+
+  @override
+  Future<void> deleteComment(String commentId) async {
+    _comments.removeWhere((c) => c.id == commentId);
   }
 
   @override

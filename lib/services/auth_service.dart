@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../models/user_model.dart';
 
 abstract class AuthService {
@@ -9,7 +11,13 @@ abstract class AuthService {
   Future<UserModel> login({required String email, required String password});
   Future<void> logout();
   Future<UserModel?> currentUser();
-  Future<UserModel> updateProfile({String? username, String? bio});
+  Future<UserModel> updateProfile({
+    String? username,
+    String? bio,
+    String? photoUrl,
+    Uint8List? photoBytes,
+    String? photoName,
+  });
 }
 
 class FakeAuthService implements AuthService {
@@ -54,9 +62,19 @@ class FakeAuthService implements AuthService {
   @override
   Future<UserModel?> currentUser() async => _user;
   @override
-  Future<UserModel> updateProfile({String? username, String? bio}) async {
+  Future<UserModel> updateProfile({
+    String? username,
+    String? bio,
+    String? photoUrl,
+    Uint8List? photoBytes,
+    String? photoName,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 300));
-    _user = _user!.copyWith(username: username, bio: bio);
+    _user = _user!.copyWith(
+      username: username,
+      bio: bio,
+      photoUrl: photoUrl ?? _user!.photoUrl,
+    );
     return _user!;
   }
 }

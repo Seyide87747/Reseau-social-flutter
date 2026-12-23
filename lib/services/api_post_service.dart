@@ -17,6 +17,17 @@ class ApiPostService implements PostService {
   }
 
   @override
+  Future<List<PostModel>> getUserPosts(String userId, {int page = 1}) async {
+    final body = await _api.get(
+      '/users/$userId/posts?page=$page',
+    ) as Map<String, dynamic>;
+    final items = body['data'] as List<dynamic>;
+    return items
+        .map((item) => PostModel.fromMap(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
   Future<PostModel> createPost({
     required String text,
     String? imagePath,

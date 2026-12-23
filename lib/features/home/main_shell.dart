@@ -18,6 +18,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
+  int _profileRefreshToken = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +30,7 @@ class _MainShellState extends State<MainShell> {
         userId: widget.user.id,
         currentUserId: widget.user.id,
         onLoggedOut: widget.onLoggedOut,
+        refreshToken: _profileRefreshToken,
       ),
     ];
 
@@ -37,7 +39,10 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
+          setState(() {
+            _selectedIndex = index;
+            if (index == 3) _profileRefreshToken++;
+          });
         },
         destinations: const [
           NavigationDestination(

@@ -42,5 +42,6 @@ void main() {
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
     expect(find.text('Modifier le profil'), findsOneWidget);
+    expect(find.text('Publications'), findsWidgets);
   });
 }

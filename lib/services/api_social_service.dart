@@ -28,6 +28,11 @@ class ApiSocialService implements SocialService {
   }
 
   @override
+  Future<void> deleteComment(String commentId) async {
+    await _api.delete('/comments/$commentId');
+  }
+
+  @override
   Future<void> follow(String userId) async {
     await _api.post('/users/$userId/follow');
   }

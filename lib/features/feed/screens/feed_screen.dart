@@ -24,6 +24,7 @@ class _FeedScreenState extends State<FeedScreen> {
   bool _loadingMore = false;
   bool _hasMore = true;
   int _page = 1;
+  int _unreadNotifications = 0;
   String? _error;
   List<PostModel> _posts = const [];
 
@@ -65,6 +66,7 @@ class _FeedScreenState extends State<FeedScreen> {
         _hasMore = items.length >= 20;
         _loading = false;
       });
+      await _loadUnreadCount();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -72,6 +74,25 @@ class _FeedScreenState extends State<FeedScreen> {
         _loading = false;
       });
     }
+  }
+
+  Future<void> _loadUnreadCount() async {
+    try {
+      final notifications = await Services.messages.getNotifications();
+      if (!mounted) return;
+      setState(() {
+        _unreadNotifications = notifications.where((n) => !n.read).length;
+      });
+    } catch (_) {
+      // Silencieux : le badge n'est pas bloquant pour le fil.
+    }
+  }
+
+  Future<void> _openNotifications() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
+    );
+    await _loadUnreadCount();
   }
 
   Future<void> _loadMore() async {
@@ -209,15 +230,13 @@ class _FeedScreenState extends State<FeedScreen> {
         title: const Text('Accueil'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_outlined),
+            icon: Badge(
+              isLabelVisible: _unreadNotifications > 0,
+              label: Text('$_unreadNotifications'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
             tooltip: 'Notifications',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const NotificationsScreen(),
-                ),
-              );
-            },
+            onPressed: _openNotifications,
           ),
         ],
       ),
