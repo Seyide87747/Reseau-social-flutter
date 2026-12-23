@@ -9,7 +9,7 @@ void main() {
   group('Module Communication - Smoke & Widget Tests', () {
     testWidgets('ConversationsScreen se monte sans planter', (tester) async {
       await tester.pumpWidget(const MaterialApp(home: ConversationsScreen()));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.byType(ConversationsScreen), findsOneWidget);
       expect(find.byType(Scaffold), findsOneWidget);
@@ -21,7 +21,7 @@ void main() {
           home: ChatScreen(userId: '2', username: 'joshua'),
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.byType(ChatScreen), findsOneWidget);
       expect(find.text('joshua'), findsWidgets);
@@ -29,7 +29,7 @@ void main() {
 
     testWidgets('NotificationsScreen se monte sans planter', (tester) async {
       await tester.pumpWidget(const MaterialApp(home: NotificationsScreen()));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.byType(NotificationsScreen), findsOneWidget);
       expect(find.byType(Scaffold), findsOneWidget);
