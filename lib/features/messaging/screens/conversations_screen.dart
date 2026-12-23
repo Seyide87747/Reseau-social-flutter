@@ -6,7 +6,9 @@ import '../../../services/services.dart';
 import 'chat_screen.dart';
 
 class ConversationsScreen extends StatefulWidget {
-  const ConversationsScreen({super.key});
+  final String? currentUserId;
+
+  const ConversationsScreen({super.key, this.currentUserId});
 
   @override
   State<ConversationsScreen> createState() => _ConversationsScreenState();
@@ -114,8 +116,11 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
           onTap: () async {
             await Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) =>
-                    ChatScreen(userId: conv.user.id, username: username),
+                builder: (_) => ChatScreen(
+                  userId: conv.user.id,
+                  username: username,
+                  currentUserId: widget.currentUserId ?? '1',
+                ),
               ),
             );
             if (!mounted) return;

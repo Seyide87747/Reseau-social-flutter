@@ -22,6 +22,7 @@ class FakeSocialService implements SocialService {
   ];
 
   final List<CommentModel> _comments = [];
+  final Set<String> _followingIds = {};
 
   @override
   Future<List<CommentModel>> getComments(String postId) async {
@@ -44,10 +45,14 @@ class FakeSocialService implements SocialService {
   }
 
   @override
-  Future<void> follow(String userId) async {}
+  Future<void> follow(String userId) async {
+    _followingIds.add(userId);
+  }
 
   @override
-  Future<void> unfollow(String userId) async {}
+  Future<void> unfollow(String userId) async {
+    _followingIds.remove(userId);
+  }
 
   @override
   Future<List<AuthorModel>> getFollowers(String userId) async => _users;
@@ -69,13 +74,15 @@ class FakeSocialService implements SocialService {
       (u) => u.id == userId,
       orElse: () => _users.first,
     );
+    final isFollowing = _followingIds.contains(u.id);
     return ProfileModel(
       id: u.id,
       username: u.username,
       bio: 'Profil de test',
-      followersCount: 12,
+      followersCount: 12 + (isFollowing ? 1 : 0),
       followingCount: 8,
       postsCount: 3,
+      isFollowing: isFollowing,
       isMe: u.id == '1',
     );
   }

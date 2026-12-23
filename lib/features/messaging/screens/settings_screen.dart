@@ -42,6 +42,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       await Services.auth.logout();
       if (!mounted) return;
+      Navigator.of(context).popUntil((route) => route.isFirst);
       widget.onLoggedOut?.call();
       ScaffoldMessenger.of(
         context,
