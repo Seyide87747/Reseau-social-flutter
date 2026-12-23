@@ -5,7 +5,11 @@ class AppConfig {
 
   /// true : les services renvoient des données de test.
   /// false : les services appellent l'API Laravel.
-  static const bool useFakeData = true;
+  /// Surchargeable au build via `--dart-define=USE_FAKE_DATA=false`.
+  static const bool useFakeData = bool.fromEnvironment(
+    'USE_FAKE_DATA',
+    defaultValue: true,
+  );
 
   /// Adresse personnalisable via `--dart-define=API_BASE_URL=https://...`
   static const String _envApiBaseUrl = String.fromEnvironment('API_BASE_URL');
