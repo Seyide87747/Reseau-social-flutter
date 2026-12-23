@@ -14,7 +14,11 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   late Future<UserModel?> _user = Services.auth.currentUser();
 
-  void _refresh() => setState(() => _user = Services.auth.currentUser());
+  void _refresh() {
+    setState(() {
+      _user = Services.auth.currentUser();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
